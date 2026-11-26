@@ -11,6 +11,7 @@ public partial class LivePrices : Form
     private PriceTracker _priceTracker;
     private string _outputMessage;
     private string[] _symbols;
+    private MessageBoxIcon _messageBoxIcon;
 
     public LivePrices()
     {
@@ -21,6 +22,7 @@ public partial class LivePrices : Form
         _priceTracker = new(OutputToLabels);
         _symbols = new string[2];
         _outputMessage = string.Empty;
+        _messageBoxIcon = MessageBoxIcon.Information;
     }
 
     private async void LivePrices_FormClosing(object sender, FormClosingEventArgs e)
@@ -45,27 +47,32 @@ public partial class LivePrices : Form
                 _symbols[1] = symbolSelectForm.Symbol2;
 
                 _outputMessage = await _priceTracker.StartTracking(_symbols);
+                _messageBoxIcon = MessageBoxIcon.Information;
                 SetAppTitle();
             }
             else if (symbolSelectForm.OkClicked && !symbolSelectForm.SymbolSelectionsAreOk)
             {
                 _outputMessage = "Invalid symbol selections.Unable to start tracking.";
+                _messageBoxIcon = MessageBoxIcon.Hand;
             }
             else if (symbolSelectForm.CancelClicked)
             {
                 _outputMessage = "Start tracking cancelled.";
+                _messageBoxIcon = MessageBoxIcon.Information;
             }
         }
         else if (_priceTracker.IsTrackingStarted())
         {
             _outputMessage = "Tracking already started.";
+            _messageBoxIcon = MessageBoxIcon.Hand;
         }
         else if (_priceTracker.IsTerminalClientInErrorState())
         {
             _outputMessage = "Unable to start tracking. Please check that terminal is running and MTsocketAPI is loaded.";
+            _messageBoxIcon = MessageBoxIcon.Hand;
         }
 
-        MessageBox.Show(_outputMessage, this.Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        MessageBox.Show(_outputMessage, this.Text, MessageBoxButtons.OK, _messageBoxIcon);
     }
 
     private async void btn_StopTracking_Click(object sender, EventArgs e)
